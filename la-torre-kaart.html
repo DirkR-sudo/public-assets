@@ -31,7 +31,19 @@ h1{font:700 1.02rem/1.1 "Space Grotesk","Segoe UI",system-ui,sans-serif;margin:0
 .gal figure:only-child{flex-basis:100%}
 .ctx{font-size:.78rem;color:var(--muted);margin:4px 0}
 .more summary{color:var(--north)}
-#wx{font-size:.8rem;color:var(--muted);flex:1 1 100%}
+body{position:relative}
+header{position:absolute;z-index:1001;top:0;left:0;right:0;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 8px;border:0;background:transparent;scrollbar-width:none;pointer-events:none;align-items:center}
+header::-webkit-scrollbar{display:none}
+header>*{pointer-events:auto;flex:none}
+header h1{flex:none;font-size:.86rem;background:var(--surface);padding:7px 11px;border-radius:999px;box-shadow:0 1px 5px rgba(0,0,0,.3);order:0}
+header .chips{flex-wrap:nowrap;order:1}
+#pchips{order:2}
+.chip{white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.3);display:inline-flex;align-items:center;gap:5px;min-height:34px}
+#wx{position:absolute;z-index:1001;top:50px;left:8px;right:8px;max-width:520px;background:var(--surface);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.35);padding:10px 12px;font-size:.82rem;color:var(--ink);white-space:pre-line}
+#wx[hidden]{display:none}
+.chip[hidden]{display:none}
+.leaflet-top{top:48px}
+@media (max-width:700px){header h1{display:none}}
 .leaflet-popup-content-wrapper{border-radius:6px}
 .leaflet-popup-content{max-height:62vh;overflow:auto}
 .leaflet-popup-content{margin:12px 14px;font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);min-width:230px;max-width:300px}
@@ -54,9 +66,9 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:var(--east)}
 <header>
  <h1 id="ttl"></h1>
  <div class="chips" id="pchips"></div>
- <div class="chips"><button class="chip" id="b-vil" type="button"></button><button class="chip" id="b-pz" type="button" aria-pressed="false"></button><button class="chip" id="b-list" type="button"></button><button class="chip" id="b-loc" type="button"></button><button class="chip" id="b-lang" type="button"></button></div>
- <div id="wx"></div>
+ <div class="chips"><button class="chip" id="b-vil" type="button"></button><button class="chip" id="b-pz" type="button" aria-pressed="false"></button><button class="chip" id="b-list" type="button"></button><button class="chip" id="b-loc" type="button"></button><button class="chip" id="b-wx" type="button" aria-pressed="false" hidden></button><button class="chip" id="b-lang" type="button"></button></div>
 </header>
+<div id="wx" hidden></div>
 <div class="wrap"><div id="map"></div><div id="list" hidden></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -437,7 +449,7 @@ function popup(t){const x=UI[lang],q=QUIZ[t.id];const dir=m=>`https://www.google
  const exl=((EXTRA[t.id]||{})[lang])||[];const sk=`<figure><div class="sk">${sketchSVG(t,lang,HEX[t.p])}</div><figcaption>${SKCAP[lang]}</figcaption></figure>`;const gal=`<div class="gal">${own+cm+sk}</div><p class="ctx">${poiCtx(t,lang)}</p>`;const fq=((ASKQ[t.id]||{})[lang]||[]);const faq=fq.length?`<details class="more"><summary>${ux.faq}</summary><ul>${fq.map(q=>`<li><a href="https://www.google.com/search?q=${encodeURIComponent(q+' '+t[lang][0]+' Torremanzanas')}" target="_blank" rel="noopener">${q}</a></li>`).join('')}</ul></details>`:'';const more=exl.length?`<details class="more"><summary>${ux.more}</summary><ul>${exl.map(l=>`<li>${l}</li>`).join('')}</ul></details>`:'';
  return `<h3>${t.id}. ${t[lang][0]}</h3>${gal}<div class="tags"><span class="tag ${t.k?'':'hid'}">${t.k?x.known:x.hidden}</span>${t.e?`<span class="tag">${t.e} m</span>`:''}${t.ap?`<span class="tag">${x.approx}</span>`:''}</div><p>${t[lang][1]}</p>${more}<details class="more"><summary>${NEXTCAP[lang][0]}</summary><ul>${nextList(t,lang).map(n=>`<li>${n.txt}</li>`).join('')}</ul><p class="ctx">${NEXTCAP[lang][1]}</p></details>${faqHTML(t,lang)}${q?`<details><summary>${x.quiz}: ${q[lang][0]}</summary><p>${q[lang][1]}</p></details>`:''}<div class="links"><a href="${dir('walking')}" target="_blank" rel="noopener">${x.walk}</a><a href="${dir('bicycling')}" target="_blank" rel="noopener">${x.bike}</a><a href="${SRC[t.s][1]}" target="_blank" rel="noopener">${x.src}</a>${ex}<a href="https://www.openstreetmap.org/?mlat=${t.la}&mlon=${t.lo}#map=16/${t.la}/${t.lo}" target="_blank" rel="noopener">OpenStreetMap</a></div>`}
 function render(){const x=UI[lang];document.documentElement.lang=lang;document.getElementById('ttl').textContent=x.ttl;
- document.getElementById('b-list').textContent=x.list;document.getElementById('b-vil').textContent=UX[lang].vil;const bz=document.getElementById('b-pz');bz.textContent=UX[lang].pz;bz.setAttribute('aria-pressed',map.hasLayer(pz));drawWx();document.getElementById('b-loc').textContent=x.loc;document.getElementById('b-lang').textContent=lang==='nl'?'EN':'NL';
+ document.getElementById('b-list').textContent=x.list;document.getElementById('b-vil').innerHTML=ico('church',15)+UX[lang].vil;const bz=document.getElementById('b-pz');bz.innerHTML=ico('cafe',15)+UX[lang].pz;bz.setAttribute('aria-pressed',map.hasLayer(pz));drawWx();document.getElementById('b-loc').textContent=x.loc;document.getElementById('b-lang').textContent=lang==='nl'?'EN':'NL';
  document.getElementById('pchips').innerHTML=['N','W','E'].map(p=>`<button class="chip" type="button" data-p="${p}" style="--c:${HEX[p]}" aria-pressed="${filt===p}">${PAN[p][lang][0]} · ${PAN[p][lang][1]}</button>`).join('');
  document.querySelectorAll('#pchips .chip').forEach(b=>b.onclick=()=>{filt=filt===b.dataset.p?'ALL':b.dataset.p;render()});
  for(const m of marks){const t=m.t,on=filt==='ALL'||filt===t.p||t.p==='V';m.setIcon(L.divIcon({className:'',html:`<div class="pin ${t.k?'':'h'} ${on?'':'off'}" style="--c:${HEX[t.p]}">${ico(t.ic,17)}<i>${t.id}</i></div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]}));if(m.isPopupOpen())m.setPopupContent(popup(t))}
@@ -454,7 +466,10 @@ L.control.scale({imperial:false}).addTo(map);
 document.getElementById('b-vil').onclick=()=>{if(!map.hasLayer(pz))pz.addTo(map);map.flyTo([38.6078,-0.4198],17,{duration:.8});render()};
 document.getElementById('b-pz').onclick=()=>{if(map.hasLayer(pz))pz.remove();else pz.addTo(map);render()};
 let WXD=null;
-function drawWx(){const el=document.getElementById('wx');if(!WXD){el.textContent='';return}const u=UX[lang];el.textContent=WXD.map((d,i)=>u.wx[i]+' '+u.now+': '+Math.round(d.current.temperature_2m)+' °C, '+u.wind+' '+Math.round(d.current.wind_speed_10m)+' km/u ('+Math.round(d.current.wind_gusts_10m)+'), '+d.daily.time.slice(0,4).map((t,k)=>t.slice(8,10)+'/'+t.slice(5,7)+' '+Math.round(d.daily.temperature_2m_min[k])+'-'+Math.round(d.daily.temperature_2m_max[k])+'° '+d.daily.precipitation_probability_max[k]+'%').join(' · ')).join('  |  ')+'  (Open-Meteo)'}
+function drawWx(){const el=document.getElementById('wx');if(!WXD){el.textContent='';return}const u=UX[lang];el.textContent=WXD.map((d,i)=>u.wx[i]+' '+u.now+': '+Math.round(d.current.temperature_2m)+' °C, '+u.wind+' '+Math.round(d.current.wind_speed_10m)+' km/u ('+Math.round(d.current.wind_gusts_10m)+'), '+d.daily.time.slice(0,4).map((t,k)=>t.slice(8,10)+'/'+t.slice(5,7)+' '+Math.round(d.daily.temperature_2m_min[k])+'-'+Math.round(d.daily.temperature_2m_max[k])+'° '+d.daily.precipitation_probability_max[k]+'%').join(' · ')).join('\n\n')+'\n\nOpen-Meteo, live'}
+{const _dw=drawWx;drawWx=function(){_dw();const c=document.getElementById('b-wx');if(c){c.hidden=!WXD;if(WXD)c.textContent=Math.round(WXD[0].current.temperature_2m)+'° · '+(lang==='nl'?'top ':'summit ')+Math.round(WXD[1].current.temperature_2m)+'°'}}}
+document.getElementById('b-wx').onclick=()=>{const w=document.getElementById('wx');w.hidden=!w.hidden;document.getElementById('b-wx').setAttribute('aria-pressed',!w.hidden)};
+map.zoomControl.setPosition('bottomright');map.on('click',()=>{document.getElementById('wx').hidden=true;document.getElementById('b-wx').setAttribute('aria-pressed',false)});
 fetch('https://api.open-meteo.com/v1/forecast?latitude=38.608,38.638&longitude=-0.420,-0.430&elevation=786,1330&current=temperature_2m,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=4').then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length===2&&j[0].current){WXD=j;drawWx()}}).catch(()=>{});
 render();
 </script></body></html>
